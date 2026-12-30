@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rohan Raj “The Shadow” — Portfolio</title>
-<meta name="description" content="Portfolio of Rohan Raj (The Shadow), student developer building web apps and games. Projects, skills and contact.">
+<meta name="description" content="Portfolio of Rohan Raj (The Shadow), student developer building web apps and games. Projects and skills.">
 <style>
   :root{
     --bg:#05120b; --bg2:#081a10; --card:#0b2114; --card2:#102c1b; --ink:#eafff1; --muted:#9dbfa8;
@@ -163,17 +163,187 @@
     .cursor-blink{animation:none}
   }
 </style>
+<style>
+  /* ===== v2: intro swarm, custom cursor, dock, explorer (original implementations) ===== */
+  body.no-scroll{overflow:hidden}
+  .hero h1{text-shadow:0 0 36px rgba(34,197,94,.28)}
+  #swarmOverlay{position:fixed;inset:0;z-index:300;background:radial-gradient(800px 500px at 50% 30%,#0a2e1a 0%,#04120a 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s ease,visibility .6s;animation:swarmAutoHide .6s ease 6s forwards}
+  #swarmOverlay.done{opacity:0;visibility:hidden;pointer-events:none;animation:none}
+  @keyframes swarmAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
+  .swarm-svg{width:min(640px,88vw);height:auto}
+  .swarm-svg rect,.swarm-svg circle,.swarm-svg line{fill:none;stroke:#4ade80;stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100;animation:swarmDraw 1.1s ease forwards}
+  .swarm-svg .d1{animation-delay:.15s}.swarm-svg .d2{animation-delay:.55s;stroke:#a3e635}.swarm-svg .d3{animation-delay:.95s;stroke:#34d399}.swarm-svg .d4{animation-delay:1.25s}
+  @keyframes swarmDraw{to{stroke-dashoffset:0}}
+  .swarm-cursor{position:absolute;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:4px 10px 4px 6px;border-radius:14px;color:#04120a;box-shadow:0 4px 14px rgba(0,0,0,.4);animation-duration:3s;animation-timing-function:ease-in-out;animation-fill-mode:forwards}
+  .swarm-cursor span{font-size:11px}
+  .sc1{background:#4ade80;animation-name:swarmPathA}
+  .sc2{background:#a3e635;animation-name:swarmPathB;animation-delay:.4s}
+  .sc3{background:#34d399;animation-name:swarmPathC;animation-delay:.8s}
+  .sc4{background:#22c55e;animation-name:swarmPathD;animation-delay:1.1s}
+  @keyframes swarmPathA{0%{left:6%;top:10%}30%{left:84%;top:10%}55%{left:84%;top:74%}80%{left:10%;top:74%}100%{left:14%;top:20%}}
+  @keyframes swarmPathB{0%{left:88%;top:16%}35%{left:10%;top:16%}65%{left:10%;top:80%}100%{left:40%;top:60%}}
+  @keyframes swarmPathC{0%{left:20%;top:86%}40%{left:80%;top:86%}75%{left:80%;top:30%}100%{left:55%;top:28%}}
+  @keyframes swarmPathD{0%{left:50%;top:6%}50%{left:50%;top:88%}100%{left:30%;top:40%}}
+  .swarm-name{font-size:clamp(26px,6vw,44px);font-weight:900;letter-spacing:6px;color:#eafff1}
+  .swarm-name span{display:inline-block;opacity:0;transform:translateY(14px);animation:swarmLetter .45s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes swarmLetter{to{opacity:1;transform:none}}
+  .swarm-status{color:#9dbfa8;font-size:13px;letter-spacing:2px;text-transform:uppercase;min-height:18px}
+  .swarm-btns{display:flex;gap:10px}
+  /* custom cursor */
+  #cursorDot,#cursorRing{display:none}
+  body.fine-cursor{cursor:none}
+  body.fine-cursor a,body.fine-cursor button,body.fine-cursor .filter-btn{cursor:none}
+  body.fine-cursor input,body.fine-cursor textarea,body.fine-cursor select{cursor:text}
+  body.fine-cursor #cursorDot{display:block;position:fixed;left:0;top:0;width:8px;height:8px;border-radius:50%;background:#4ade80;z-index:400;pointer-events:none;transform:translate(-50%,-50%)}
+  body.fine-cursor #cursorRing{display:flex;align-items:center;justify-content:center;position:fixed;left:0;top:0;width:38px;height:38px;border-radius:50%;border:2px solid rgba(74,222,128,.75);z-index:399;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+  #cursorRing span{font-size:9px;font-weight:900;letter-spacing:1px;color:#04120a;opacity:0}
+  #cursorRing.grow{width:62px;height:62px;background:rgba(74,222,128,.85)}
+  #cursorRing.grow span{opacity:1}
+  /* dock */
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:120;display:flex;gap:2px;align-items:center;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:8px 10px;box-shadow:var(--shadow);max-width:96vw;overflow-x:auto}
+  .dock a,.dock button{background:none;border:0;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;padding:9px 13px;border-radius:20px;white-space:nowrap}
+  .dock a:hover,.dock button:hover{color:var(--ink)}
+  .dock a.active{background:#22c55e;color:#04120a}
+  .dock button.on{background:#4ade80;color:#04120a}
+  @media(max-width:640px){.dock a span.lbl{display:none}.dock a{padding:9px 11px}}
+  /* explorer */
+  .ex-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .ex-tab{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:800;text-align:left}
+  .ex-tab small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}
+  .ex-tab[aria-selected="true"]{background:#16a34a;color:#eafff1;border-color:#16a34a}
+  .ex-tab[aria-selected="true"] small{color:#bbf7d0}
+  .ex-panel{display:none}
+  .ex-panel.active{display:block}
+  .ex-panel ul{color:var(--muted);line-height:1.8;padding-left:20px}
+  .ex-panel ul b{color:var(--ink)}
+  @media(prefers-reduced-motion:reduce){
+    #swarmOverlay{display:none}
+    #cursorDot,#cursorRing{display:none!important}
+    .swarm-cursor{animation:none}
+  }
+</style>
+<style>
+  /* ===== v3 fixes + rainbow gradients + PBR-style materials ===== */
+  .dock{top:auto} /* fix: global nav{top:0} stretched the fixed dock full-height */
+  body{padding-bottom:0}
+  footer{padding-bottom:110px} /* keep footer clear of the floating dock */
+  .ex-panel[hidden]{display:none!important}
+  @media(max-width:640px){.dock a span.lbl{display:inline}} /* fix: dock labels must not vanish on mobile */
+  body.fine-cursor #cursorDot,body.fine-cursor #cursorRing{opacity:0;transition:opacity .15s ease}
+  /* animated rainbow spectrum bar */
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:5px;z-index:130;
+    background:linear-gradient(90deg,#22c55e,#a3e635,#facc15,#fb923c,#f472b6,#38bdf8,#22c55e);
+    background-size:200% 100%;animation:rainbowSlide 14s linear infinite}
+  @keyframes rainbowSlide{to{background-position:200% 0}}
+  /* gradient headline text */
+  .hero h1 .alias{background:linear-gradient(92deg,#4ade80,#a3e635 35%,#2dd4bf 65%,#facc15);
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+  .eyebrow{background:linear-gradient(90deg,#4ade80,#a3e635);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* glossy clearcoat buttons (PBR-style specular + base gradient) */
+  .btn{background:linear-gradient(180deg,#d1fae5 0%,#86efac 18%,#4ade80 45%,#16a34a 78%,#15803d 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 8px rgba(0,0,0,.28),0 6px 18px rgba(22,163,74,.35)}
+  .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  /* PBR-style materials, simulated with layered CSS gradients */
+  .mat-brushed{background:
+    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 42%,rgba(0,0,0,.30)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.06) 2px 4px),
+    linear-gradient(135deg,#4ade80,#15803d 55%,#14532d)}
+  .mat-pearl{color:#14532d;background:
+    radial-gradient(120% 120% at 20% 15%,rgba(255,255,255,.8),rgba(255,255,255,0) 45%),
+    conic-gradient(from 210deg,#bbf7d0,#fde68a,#fbcfe8,#bae6fd,#4ade80,#bbf7d0)}
+  .mat-carbon{background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 6px,rgba(0,0,0,.16) 6px 12px),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 6px,rgba(0,0,0,.12) 6px 12px),
+    linear-gradient(135deg,#166534,#052e16)}
+  .mat-chrome{color:#052e16;background:
+    linear-gradient(180deg,#ffffff 0%,#d1fae5 22%,#34d399 42%,#064e3b 58%,#6ee7b7 78%,#ecfdf5 100%)}
+  .mat-velvet{background:radial-gradient(120% 140% at 30% 20%,#65a30d,#166534 55%,#052e16)}
+  .mat-glass{background:
+    linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 45%,rgba(163,230,53,.20)),
+    linear-gradient(135deg,#15803d,#0a2e1a)}
+  .mat-iridescent{background:
+    radial-gradient(100% 100% at 15% 10%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),
+    conic-gradient(from 40deg,#facc15,#fb923c,#f472b6,#a78bfa,#38bdf8,#4ade80,#facc15)}
+  .mats{display:flex;gap:8px;margin-top:16px}
+  .mat-swatch{flex:1;height:34px;border-radius:8px;border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 5px rgba(0,0,0,.25)}
+  .mat-cap{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.55}
+  /* hero card + dock: brushed-metal sheen over glass */
+  .hero-card{border:1px solid rgba(74,222,128,.45);
+    background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%),linear-gradient(160deg,rgba(74,222,128,.14),var(--card) 45%,rgba(163,230,53,.10));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.20),var(--shadow)}
+  .dock{border:1px solid rgba(74,222,128,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 8px rgba(0,0,0,.25),var(--shadow)}
+  .chip,.tag{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),var(--card2)}
+  .bar-fill{background:linear-gradient(90deg,#16a34a,#4ade80,#a3e635,#facc15)}
+  .ex-tab[aria-selected="true"]{background:linear-gradient(180deg,#4ade80,#16a34a 70%,#15803d);border-color:#4ade80}
+  /* small-screen hardening */
+  .hero-grid>*,.two-col>*,.contact-grid>*,.admin-grid>*{min-width:0}
+  .stat-row{flex-wrap:wrap}
+  .stat{min-width:0}
+  .hero-card ul b{overflow-wrap:anywhere}
+  .dock{scrollbar-width:none}
+  .dock::-webkit-scrollbar{display:none}
+  @media(max-width:640px){
+    .dock{padding:6px 8px;bottom:10px}
+    .dock a,.dock button{padding:8px 10px;font-size:12px}
+    .hero-card{padding:18px}
+  }
+  section[id],header.hero{scroll-margin-top:78px} /* anchors: headings clear the sticky nav */
+  /* orientation-aware layout: portrait phones stack & center, short landscape tightens, wide screens spread */
+  @media (orientation: portrait) and (max-width:860px){
+    .hero{padding-top:44px;text-align:center}
+    .hero p{margin-left:auto;margin-right:auto}
+    .cta-row{justify-content:center}
+    .hello{text-align:center}
+  }
+  @media (orientation: landscape) and (max-height:520px){
+    .hero{padding:26px 0 18px}
+    section{padding-top:34px}
+    .dock{bottom:8px;padding:5px 8px}
+    .dock a,.dock button{padding:7px 10px}
+    footer{padding-bottom:76px}
+  }
+  @media (min-width:861px) and (orientation: landscape){
+    .hero-grid{grid-template-columns:1.35fr .85fr}
+  }
+</style>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
 <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<!-- Intro "construction swarm" (original simplified implementation) -->
+<div id="swarmOverlay" role="dialog" aria-label="Intro animation">
+  <svg class="swarm-svg" viewBox="0 0 640 360" aria-hidden="true">
+    <rect class="d1" pathLength="100" x="60" y="40" width="520" height="280" rx="14"/>
+    <rect class="d2" pathLength="100" x="100" y="90" width="190" height="120" rx="10"/>
+    <rect class="d3" pathLength="100" x="340" y="90" width="190" height="120" rx="10"/>
+    <line class="d4" pathLength="100" x1="100" y1="250" x2="540" y2="250"/>
+    <circle class="d2" pathLength="100" cx="490" cy="290" r="22"/>
+  </svg>
+  <div class="swarm-cursor sc1">&#9654;<span>builder-1</span></div>
+  <div class="swarm-cursor sc2">&#9654;<span>builder-2</span></div>
+  <div class="swarm-cursor sc3">&#9654;<span>builder-3</span></div>
+  <div class="swarm-cursor sc4">&#9654;<span>builder-4</span></div>
+  <div class="swarm-name">
+    <span style="--d:.2s">R</span><span style="--d:.35s">O</span><span style="--d:.5s">H</span><span style="--d:.65s">A</span><span style="--d:.8s">N</span><span style="--d:1s">&nbsp;</span><span style="--d:1.15s">R</span><span style="--d:1.3s">A</span><span style="--d:1.45s">J</span>
+  </div>
+  <div class="swarm-status" id="swarmStatus">Drafting layout…</div>
+  <div class="swarm-btns">
+    <button class="btn" id="swarmGoBtn" type="button">Go live &#8594;</button>
+    <button class="btn ghost" id="swarmSkipBtn" type="button">Skip intro</button>
+  </div>
+</div>
+
+<div id="cursorDot" aria-hidden="true"></div>
+<div id="cursorRing" aria-hidden="true"><span id="cursorLabel"></span></div>
 
 <nav>
   <div class="nav-inner">
     <a class="brand" href="#home"><span class="brand-mark">S</span><span>The Shadow<small>Rohan Raj · Portfolio</small></span></a>
     <button class="burger" id="burgerBtn" aria-label="Toggle menu">&#9776;</button>
     <div class="nav-links" id="navLinks">
-      <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#journey">Journey</a><a href="#contact">Contact</a>
+      <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#journey">Journey</a>
       <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark theme">Light mode</button>
       <button class="icon-btn" id="adminOpenBtn">Admin</button>
     </div>
@@ -190,7 +360,7 @@
       <div class="cta-row">
         <a class="btn" href="#projects">See my projects</a>
         <a class="btn ghost" href="https://github.com/rohanraj20102010-coder" target="_blank" rel="noopener">GitHub &#8599;</a>
-        <a class="btn ghost" href="#contact">Contact me</a>
+        <a class="btn ghost" href="#journey">My journey</a>
       </div>
     </div>
     <aside class="hero-card" aria-label="Quick facts">
@@ -206,6 +376,15 @@
         <li>Focus: <b>Web apps, games, useful tools</b></li>
         <li>Status: <b>Student &amp; builder</b></li>
       </ul>
+      <div class="mats" aria-hidden="true">
+        <span class="mat-swatch mat-brushed"></span>
+        <span class="mat-swatch mat-pearl"></span>
+        <span class="mat-swatch mat-carbon"></span>
+        <span class="mat-swatch mat-chrome"></span>
+        <span class="mat-swatch mat-velvet"></span>
+        <span class="mat-swatch mat-iridescent"></span>
+      </div>
+      <p class="mat-cap">PBR-style CSS materials: brushed metal · pearl · carbon weave · chrome · velvet matte · iridescent clearcoat — simulated with layered gradients (metalness / roughness / clearcoat sheens).</p>
     </aside>
   </div>
 </header>
@@ -220,7 +399,7 @@
       <div class="glass reveal">
         <p><b>Hi, I'm Rohan — online, “The Shadow”.</b> I enjoy turning “what if…?” into a working website: a notes store with search, filters and a cart; arcade games in the browser; and now this portfolio with its own project manager.</p>
         <p>My workflow is simple: design the page, write clean HTML/CSS/JavaScript, test it locally, then publish it with Git&nbsp;Hub so friends can try it instantly. No build step, no servers to pay for — just code that runs anywhere.</p>
-        <p>Next up: learning Python properly, adding a real backend, and building bigger tools. If you have an idea for something useful, the contact form below actually works (in demo form — see Admin).</p>
+        <p>Next up: learning Python properly, adding a real backend, and building bigger tools. If you have an idea for something useful, drop me a message on GitHub.</p>
         <div class="chips">
           <span class="chip">Web development</span><span class="chip">Browser games</span><span class="chip">UI design</span>
           <span class="chip">Git &amp; GitHub</span><span class="chip">GitHub Pages</span>
@@ -235,6 +414,49 @@
         <div class="skill"><div class="skill-head"><b>Python</b><span>Learning</span></div><div class="bar"><div class="bar-fill" data-w="35"></div></div></div>
         <p class="note">Percentages are honest self-assessments, not certificates. The projects below are the real proof.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- SYSTEMS EXPLORER (original content) -->
+  <section id="explorer">
+    <div class="eyebrow">Systems explorer</div>
+    <h2>Explore my builds</h2>
+    <p class="lede">Tap a system — or use your arrow keys — to inspect how each project is put together.</p>
+    <div class="ex-tabs" role="tablist" aria-label="Project explorer" id="exTablist">
+      <button class="ex-tab" role="tab" id="ex-tab-notekart" aria-selected="true" aria-controls="ex-panel-notekart" data-ex="notekart">NoteKart<small>PDF notes store</small></button>
+      <button class="ex-tab" role="tab" id="ex-tab-arcade" aria-selected="false" tabindex="-1" aria-controls="ex-panel-arcade" data-ex="arcade">Shadow Arcade<small>Browser games</small></button>
+      <button class="ex-tab" role="tab" id="ex-tab-portfolio" aria-selected="false" tabindex="-1" aria-controls="ex-panel-portfolio" data-ex="portfolio">This Portfolio<small>Web app + admin demo</small></button>
+    </div>
+    <div class="glass ex-panel active" id="ex-panel-notekart" role="tabpanel" aria-labelledby="ex-tab-notekart">
+      <h3 style="margin:0 0 8px">NoteKart — PDF notes store</h3>
+      <p style="color:var(--muted);line-height:1.7;margin:0">A marketplace-style storefront for class notes, rendered entirely in the browser.</p>
+      <ul>
+        <li><b>Data layer:</b> 24 note packs as structured records (class, board, subject, pages, price, rating)</li>
+        <li><b>Discovery:</b> live search plus class / board / subject / price / rating filters and six sort modes</li>
+        <li><b>Commerce demo:</b> cart persisted in localStorage, sample-page preview, mock checkout with generated sample downloads</li>
+      </ul>
+      <div class="proj-links"><a class="primary" href="https://rohanraj20102010-coder.github.io/notekart-notes-store/" target="_blank" rel="noopener">Live demo &#8599;</a><a href="https://github.com/rohanraj20102010-coder/notekart-notes-store" target="_blank" rel="noopener">Repository &#8599;</a></div>
+    </div>
+    <div class="glass ex-panel" id="ex-panel-arcade" role="tabpanel" aria-labelledby="ex-tab-arcade" hidden>
+      <h3 style="margin:0 0 8px">Shadow Arcade — original remixes</h3>
+      <p style="color:var(--muted);line-height:1.7;margin:0">Three classic genres rebuilt from scratch in vanilla JavaScript Canvas — no libraries, no copied game code.</p>
+      <ul>
+        <li><b>Snake Neon:</b> grid movement with a direction queue, escalating speed, persistent best score</li>
+        <li><b>Breakout:</b> paddle physics, multi-hit bricks, levels and lives</li>
+        <li><b>Maze Dash:</b> procedurally generated maze (recursive backtracker), coin collection, patrol-ghost AI, countdown timer</li>
+        <li><b>Tools:</b> arbitrary-precision Pi calculator (BigInt + Machin formula) and a localStorage expense tracker</li>
+      </ul>
+      <p class="note">Built locally at <b>C:\Users\user\shadow-arcade</b> — publish on request.</p>
+    </div>
+    <div class="glass ex-panel" id="ex-panel-portfolio" role="tabpanel" aria-labelledby="ex-tab-portfolio" hidden>
+      <h3 style="margin:0 0 8px">This portfolio</h3>
+      <p style="color:var(--muted);line-height:1.7;margin:0">A single-file site that manages itself, in demo form.</p>
+      <ul>
+        <li><b>Content:</b> projects rendered from a data array — filterable by category and searchable by tag</li>
+        <li><b>Admin demo:</b> add / edit / delete projects, persisted in localStorage, with JSON export</li>
+        <li><b>Experience layer:</b> construction-swarm intro, custom cursor, ambient aurora canvas, floating dock, explorer tabs, optional synth sounds</li>
+        <li><b>Accessibility:</b> skip-link, keyboard-operable tabs, `prefers-reduced-motion` support, responsive down to small phones</li>
+      </ul>
     </div>
   </section>
 
@@ -265,36 +487,14 @@
       <div class="tl-item reveal"><div class="when">Step 1</div><h3>First website</h3><p>Built a single-page HTML site for selling PDF notes for all classes — search, filters, cart and checkout demo — styled like a familiar e-commerce store.</p></div>
       <div class="tl-item reveal"><div class="when">Step 2</div><h3>On GitHub</h3><p>Created the <b>rohanraj20102010-coder</b> account, installed GitHub Desktop and the GitHub CLI, and published the notes store live on GitHub Pages.</p></div>
       <div class="tl-item reveal"><div class="when">Step 3</div><h3>Games &amp; tools</h3><p>Wrote original browser remixes — snake, breakout and a maze game — plus a Pi calculator and expense tracker, all in plain JavaScript.</p></div>
-      <div class="tl-item reveal"><div class="when">Now</div><h3>This portfolio</h3><p>A home base for everything, with a working project manager and message inbox. Next: Python and a real backend.</p></div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="eyebrow">Contact</div>
-    <h2>Let's build something</h2>
-    <p class="lede">Idea for a website, a game, or a tool? Send a message — it lands in this site's demo inbox (check it via Admin).</p>
-    <div class="contact-grid">
-      <div class="social">
-        <a href="https://github.com/rohanraj20102010-coder" target="_blank" rel="noopener">GitHub <span>@rohanraj20102010-coder &#8599;</span></a>
-        <a href="https://rohanraj20102010-coder.github.io/notekart-notes-store/" target="_blank" rel="noopener">NoteKart demo <span>Live store &#8599;</span></a>
-        <a href="#projects">Projects <span>On this page &#8595;</span></a>
-        <p class="note">Demo note: the contact form is front-end only. Messages are stored in your browser (localStorage) so the owner can read them in Admin on this device. A production site would send them to a real backend/email.</p>
-      </div>
-      <form class="glass" id="contactForm" novalidate>
-        <div class="field"><label for="cName">Your name</label><input id="cName" type="text" placeholder="e.g. Priya Sharma" required></div>
-        <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" placeholder="you@example.com" required></div>
-        <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" placeholder="Hi Rohan, I have an idea for…" required></textarea></div>
-        <p class="err" id="contactErr"></p>
-        <button class="btn" type="submit" style="width:100%">Send message</button>
-      </form>
+      <div class="tl-item reveal"><div class="when">Now</div><h3>This portfolio</h3><p>A home base for everything, with a working project manager. Next: Python and a real backend.</p></div>
     </div>
   </section>
 
   <!-- ADMIN -->
   <section id="adminPanel">
     <div class="eyebrow">Admin dashboard</div>
-    <h2>Manage projects &amp; messages</h2>
+    <h2>Manage projects</h2>
     <div class="warnbox"><b>Demo security warning:</b> this admin runs entirely in your browser — the password check is cosmetic and client-side, so it protects nothing. Before using this for real content, put it behind a real backend (Flask/Node + database + server-side auth). Treat the demo password as public.</div>
     <div class="admin-grid">
       <div class="glass">
@@ -322,17 +522,24 @@
       <div class="glass">
         <h3 style="margin:0 0 14px">Your projects</h3>
         <div id="adminProjList"></div>
-        <h3 style="margin:22px 0 14px">Message inbox (<span id="msgCount">0</span>)</h3>
-        <div id="adminMsgList"></div>
-        <button class="mini-btn danger" id="clearMsgsBtn" style="margin-top:6px">Clear all messages</button>
       </div>
     </div>
   </section>
 </main>
 
+<nav class="dock" aria-label="Quick navigation">
+  <a href="#home" class="dock-link active" data-spy="home">&#8962; <span class="lbl">Home</span></a>
+  <a href="#about" class="dock-link" data-spy="about"><span class="lbl">About</span></a>
+  <a href="#explorer" class="dock-link" data-spy="explorer"><span class="lbl">Explorer</span></a>
+  <a href="#projects" class="dock-link" data-spy="projects"><span class="lbl">Projects</span></a>
+  <a href="#journey" class="dock-link" data-spy="journey"><span class="lbl">Journey</span></a>
+  <button type="button" id="soundBtn" aria-pressed="false">Sound off</button>
+  <button type="button" id="dockAdminBtn">Admin</button>
+</nav>
+
 <footer>
   Rohan Raj “The Shadow” · Built with HTML, CSS &amp; JavaScript · Hosted on GitHub Pages<br>
-  Original implementation for this demo. Portfolio feature ideas (hero, skills, filterable projects, contact, admin) are generic conventions;
+  Original implementation for this demo. Portfolio feature ideas (hero, skills, filterable projects, admin) are generic conventions;
   no code, text or assets were copied from any other portfolio.
 </footer>
 
@@ -368,7 +575,7 @@ const DEFAULT_PROJECTS = [
     tags:["JavaScript","Canvas","Game logic"],
     live:"", repo:"https://github.com/rohanraj20102010-coder" },
   { id:"portfolio", title:"This Portfolio (with Admin CMS demo)", cat:"Web App", grad:"g4", code:"PORTFOLIO",
-    desc:"The site you're reading: filterable/searchable projects, animated skills, dark/light themes, a contact inbox, and an admin dashboard to manage projects and messages — all in vanilla JS.",
+    desc:"The site you're reading: filterable/searchable projects, animated skills, dark/light themes, and an admin dashboard to manage projects — all in vanilla JS.",
     tags:["HTML","CSS","JavaScript","localStorage"],
     live:"https://rohanraj20102010-coder.github.io/shadow-portfolio/",
     repo:"https://github.com/rohanraj20102010-coder/shadow-portfolio" }
@@ -390,9 +597,10 @@ function renderProjects(){
     (curFilter==="All" || p.cat===curFilter) &&
     (!q || (p.title+" "+p.desc+" "+(p.tags||[]).join(" ")).toLowerCase().includes(q))
   );
-  $("projGrid").innerHTML = list.map(p=>`
+  const MATS = ["mat-brushed","mat-pearl","mat-carbon","mat-chrome","mat-velvet","mat-glass","mat-iridescent"];
+  $("projGrid").innerHTML = list.map((p,idx)=>`
     <article class="proj">
-      <div class="proj-cover ${p.grad||"g1"}">${(p.code||p.title).toUpperCase()}</div>
+      <div class="proj-cover ${p.grad||"g1"} ${MATS[idx % MATS.length]}">${(p.code||p.title).toUpperCase()}</div>
       <div class="proj-body">
         <div class="proj-cat">${p.cat}</div>
         <h3>${escapeHtml(p.title)}</h3>
@@ -425,15 +633,6 @@ function renderAdmin(){
   $("adminProjList").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>startEdit(b.dataset.edit)));
   $("adminProjList").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
     projects = projects.filter(p=>p.id!==b.dataset.del); saveProjects(); renderProjects(); renderAdmin(); showToast("Project deleted (in this browser).");
-  }));
-  $("msgCount").textContent = messages.length;
-  $("adminMsgList").innerHTML = messages.map((m,i)=>`
-    <div class="admin-item"><span><b>${escapeHtml(m.name)}</b> <span style="color:var(--muted)">&lt;${escapeHtml(m.email)}&gt;</span><br>
-    <span style="color:var(--muted)">${escapeHtml(m.text)}</span><br><small style="color:var(--muted)">${escapeHtml(m.when)}</small></span>
-    <span class="acts"><button class="mini-btn danger" data-msgdel="${i}">Delete</button></span></div>`).join("")
-    || '<p style="color:var(--muted)">Inbox is empty. Send a message from the contact form to test it.</p>';
-  $("adminMsgList").querySelectorAll("[data-msgdel]").forEach(b=>b.addEventListener("click",()=>{
-    messages.splice(+b.dataset.msgdel,1); saveMessages(); renderAdmin(); showToast("Message deleted.");
   }));
 }
 function startEdit(id){
@@ -485,10 +684,6 @@ $("resetBtn").addEventListener("click", ()=>{
   projects = structuredClone(DEFAULT_PROJECTS); saveProjects(); clearProjForm(); renderProjects(); renderAdmin();
   showToast("Projects reset to defaults.");
 });
-$("clearMsgsBtn").addEventListener("click", ()=>{
-  if(!confirm("Delete all demo messages in this browser?")) return;
-  messages = []; saveMessages(); renderAdmin(); showToast("Inbox cleared.");
-});
 $("logoutBtn").addEventListener("click", ()=>{
   $("adminPanel").classList.remove("open");
   showToast("Logged out of demo admin.");
@@ -512,22 +707,6 @@ function tryLogin(){
     $("adminErr").style.display = "block";
   }
 }
-
-/* ================= contact ================= */
-$("contactForm").addEventListener("submit", e=>{
-  e.preventDefault();
-  const name = $("cName").value.trim(), email = $("cEmail").value.trim(), text = $("cMsg").value.trim();
-  const err = $("contactErr");
-  if(name.length<2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || text.length<5){
-    err.textContent = "Please add your name, a valid email and a short message.";
-    err.style.display = "block"; return;
-  }
-  err.style.display = "none";
-  messages.unshift({name, email, text, when:new Date().toLocaleString("en-IN")});
-  saveMessages(); $("contactForm").reset();
-  if($("adminPanel").classList.contains("open")) renderAdmin();
-  showToast("Message saved to the demo inbox. Thanks, "+name+"!");
-});
 
 /* ================= nav / theme ================= */
 $("burgerBtn").addEventListener("click", ()=>$("navLinks").classList.toggle("open"));
@@ -567,32 +746,59 @@ const io = new IntersectionObserver(entries=>{
   entries.forEach(en=>{
     if(!en.isIntersecting) return;
     en.target.classList.add("visible");
-    if(en.target.classList.contains("stat")) en.target.querySelectorAll("[data-count]").forEach(animateCount);
+    en.target.querySelectorAll("[data-count]").forEach(el=>{ if(!el.dataset.done){ el.dataset.done = "1"; animateCount(el); } });
     en.target.querySelectorAll(".bar-fill").forEach(f=>{ f.style.width = f.dataset.w + "%"; });
     io.unobserve(en.target);
   });
 },{threshold:.15});
 document.querySelectorAll(".reveal, .hero-card, .glass").forEach(el=>io.observe(el));
 
-/* ================= ambient canvas background ================= */
+/* ================= ambient aurora canvas (original implementation) ================= */
 const cv = $("bgCanvas"), cx = cv.getContext("2d");
-let dots = [], bgVisible = true;
+let bgVisible = true, mxN = .5, myN = .5, parX = 0, parY = 0;
 function sizeCanvas(){ cv.width = innerWidth; cv.height = innerHeight; }
 sizeCanvas(); addEventListener("resize", sizeCanvas);
-for(let i=0;i<70;i++) dots.push({x:Math.random(), y:Math.random(), r:Math.random()*1.8+.4, s:Math.random()*.0006+.0002});
+addEventListener("mousemove", e=>{ mxN = e.clientX/Math.max(1,innerWidth); myN = e.clientY/Math.max(1,innerHeight); }, {passive:true});
 new IntersectionObserver(es=>{ bgVisible = es[0].isIntersecting; }).observe(cv);
-(function drawBg(){
+const orbs = [
+  {x:.18,y:.22,r:.34,c:"rgba(34,197,94,",p:0,   sp:.00016,depth:26},
+  {x:.82,y:.30,r:.30,c:"rgba(163,230,53,",p:2.1, sp:.00021,depth:44},
+  {x:.65,y:.78,r:.38,c:"rgba(16,185,129,",p:4.0, sp:.00013,depth:18},
+  {x:.30,y:.85,r:.26,c:"rgba(74,222,128,",p:1.2, sp:.00026,depth:58},
+  {x:.50,y:.55,r:.20,c:"rgba(52,211,153,",p:5.3, sp:.00031,depth:70}
+];
+const stars = Array.from({length:45}, ()=>({x:Math.random(), y:Math.random(), r:Math.random()*1.4+.4, s:Math.random()*.0005+.00015}));
+(function drawBg(ts){
   requestAnimationFrame(drawBg);
   if(!bgVisible || document.hidden || reduced) return;
+  const t = ts || 0;
+  parX += ((mxN-.5)*2 - parX) * .04;
+  parY += ((myN-.5)*2 - parY) * .04;
   cx.clearRect(0,0,cv.width,cv.height);
-  cx.fillStyle = getComputedStyle(document.body).getPropertyValue("--teal").trim() || "#2dd4bf";
-  dots.forEach(d=>{
-    d.y -= d.s; if(d.y<0) d.y=1;
-    cx.globalAlpha = .5;
-    cx.beginPath(); cx.arc(d.x*cv.width, d.y*cv.height, d.r, 0, Math.PI*2); cx.fill();
+  // soft aurora orbs with pointer parallax
+  orbs.forEach(o=>{
+    const ox = (o.x + Math.sin(t*o.sp + o.p)*.03) * cv.width + parX*o.depth;
+    const oy = (o.y + Math.cos(t*o.sp*.9 + o.p)*.03) * cv.height + parY*o.depth;
+    const rad = o.r * Math.max(cv.width, cv.height) * .55;
+    const g = cx.createRadialGradient(ox,oy,0,ox,oy,rad);
+    g.addColorStop(0, o.c + "0.20)");
+    g.addColorStop(1, o.c + "0)");
+    cx.fillStyle = g;
+    cx.beginPath(); cx.arc(ox, oy, rad, 0, Math.PI*2); cx.fill();
+  });
+  // faint telemetry rings following the pointer, slowly
+  cx.strokeStyle = "rgba(74,222,128,0.10)"; cx.lineWidth = 1;
+  const rx = cv.width*(.5 + parX*.12), ry = cv.height*(.5 + parY*.12);
+  for(let i=1;i<=3;i++){ cx.beginPath(); cx.arc(rx, ry, i*90 + Math.sin(t*.0004+i)*6, 0, Math.PI*2); cx.stroke(); }
+  // drifting star dots
+  cx.fillStyle = "#4ade80";
+  stars.forEach(s=>{
+    s.y -= s.s; if(s.y<0) s.y=1;
+    cx.globalAlpha = .45;
+    cx.beginPath(); cx.arc(s.x*cv.width + parX*10, s.y*cv.height, s.r, 0, Math.PI*2); cx.fill();
   });
   cx.globalAlpha = 1;
-})();
+})(0);
 
 /* ================= toast ================= */
 let toastTimer;
@@ -602,6 +808,135 @@ function showToast(msg){
 }
 
 renderProjects();
+</script>
+
+<script>
+/* ================= v2: swarm intro, custom cursor, scrollspy, explorer, sound (original code) ================= */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- intro swarm sequence ---- */
+  const overlay = $("swarmOverlay");
+  let swarmEnded = false;
+  function endSwarm(){
+    if(swarmEnded || !overlay) return;
+    swarmEnded = true;
+    document.body.classList.remove("no-scroll");
+    try{ sessionStorage.setItem("sp_swarm_seen","1"); }catch(e){}
+    overlay.classList.add("done");
+    setTimeout(()=>{ if(overlay.parentNode) overlay.remove(); }, 700);
+  }
+  const swarmParam = new URLSearchParams(location.search).get("swarm");
+  let swarmSeen = false;
+  try{ swarmSeen = sessionStorage.getItem("sp_swarm_seen")==="1"; }catch(e){}
+  if(!overlay || reducedMotion || swarmParam==="off" || (swarmSeen && swarmParam!=="on")){
+    if(overlay) overlay.remove();
+  }else{
+    document.body.classList.add("no-scroll");
+    const status = $("swarmStatus");
+    const msgs = [[0,"Drafting layout…"],[1100,"Placing cards & frames…"],[2200,"Typing your name…"],[3300,"Polishing the glow…"]];
+    msgs.forEach(([ms,txt])=>setTimeout(()=>{ if(status && !swarmEnded) status.textContent = txt; }, ms));
+    setTimeout(endSwarm, 4600);
+    $("swarmGoBtn").addEventListener("click", endSwarm);
+    $("swarmSkipBtn").addEventListener("click", endSwarm);
+    overlay.addEventListener("click", e=>{ if(e.target===overlay) endSwarm(); });
+  }
+
+  /* ---- custom cursor (fine pointers only) ---- */
+  if(window.matchMedia("(pointer: fine)").matches && !reducedMotion){
+    document.body.classList.add("fine-cursor");
+    const dot = $("cursorDot"), ring = $("cursorRing"), label = $("cursorLabel");
+    let tx = innerWidth/2, ty = innerHeight/2, rx = tx, ry = ty;
+    addEventListener("mousemove", e=>{
+      tx = e.clientX; ty = e.clientY;
+      dot.style.left = tx+"px"; dot.style.top = ty+"px";
+      dot.style.opacity = "1"; ring.style.opacity = "1";
+    }, {passive:true});
+    (function follow(){
+      rx += (tx-rx)*.16; ry += (ty-ry)*.16;
+      ring.style.left = rx+"px"; ring.style.top = ry+"px";
+      requestAnimationFrame(follow);
+    })();
+    document.addEventListener("mouseover", e=>{
+      const labeled = e.target.closest("[data-cursor]");
+      const hot = e.target.closest('a,button,.proj,.ex-tab,.chip,input,textarea,select');
+      if(labeled){ label.textContent = labeled.dataset.cursor; ring.classList.add("grow"); }
+      else if(hot){ label.textContent = e.target.closest(".proj") ? "VIEW" : ""; ring.classList.toggle("grow", !!e.target.closest(".proj")); }
+      else ring.classList.remove("grow");
+    });
+  }
+
+  /* ---- scrollspy for the dock ---- */
+  const spyLinks = document.querySelectorAll(".dock-link");
+  const spyObs = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(!en.isIntersecting) return;
+      spyLinks.forEach(a=>a.classList.toggle("active", a.dataset.spy===en.target.id));
+    });
+  }, {rootMargin:"-40% 0px -55% 0px"});
+  ["home","about","explorer","projects","journey"].forEach(id=>{
+    const el = $(id); if(el) spyObs.observe(el);
+  });
+
+  /* ---- systems explorer tabs (keyboard operable) ---- */
+  const tabs = [...document.querySelectorAll(".ex-tab")];
+  function selectTab(tab, focus){
+    tabs.forEach(t=>{
+      const on = t===tab;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      const panel = $(t.getAttribute("aria-controls"));
+      if(panel){ panel.classList.toggle("active", on); panel.hidden = !on; }
+    });
+    if(focus) tab.focus();
+  }
+  tabs.forEach(t=>t.addEventListener("click", ()=>selectTab(t, false)));
+  $("exTablist").addEventListener("keydown", e=>{
+    const i = tabs.indexOf(document.activeElement); if(i<0) return;
+    let j = null;
+    if(e.key==="ArrowRight") j = (i+1)%tabs.length;
+    if(e.key==="ArrowLeft") j = (i-1+tabs.length)%tabs.length;
+    if(e.key==="Home") j = 0;
+    if(e.key==="End") j = tabs.length-1;
+    if(j!==null){ e.preventDefault(); selectTab(tabs[j], true); }
+  });
+
+  /* ---- optional synth sound (gesture-unlocked, toggle in dock or M key) ---- */
+  let actx = null, soundOn = false, noteIdx = 0;
+  const SCALE = [329.63, 369.99, 415.30, 493.88, 554.37, 659.25];
+  function playNote(freq, vol){
+    if(!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .12, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + .38);
+    o.connect(g).connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + .4);
+  }
+  function toggleSound(){
+    if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; } }
+    if(actx.state==="suspended") actx.resume();
+    soundOn = !soundOn;
+    const btn = $("soundBtn");
+    btn.textContent = soundOn ? "Sound on" : "Sound off";
+    btn.classList.toggle("on", soundOn);
+    btn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if(soundOn){ SCALE.slice(0,4).forEach((f,i)=>setTimeout(()=>playNote(f,.1), i*110)); }
+  }
+  $("soundBtn").addEventListener("click", toggleSound);
+  document.addEventListener("click", e=>{
+    if(soundOn && e.target.closest("button, a")) playNote(SCALE[noteIdx++ % SCALE.length], .07);
+  });
+  addEventListener("keydown", e=>{
+    const tag = (e.target.tagName||"").toLowerCase();
+    if((e.key==="m" || e.key==="M") && tag!=="input" && tag!=="textarea" && tag!=="select") toggleSound();
+  });
+
+  /* ---- dock admin shortcut (reuses the top-nav admin flow) ---- */
+  $("dockAdminBtn").addEventListener("click", ()=>{ const b=$("adminOpenBtn"); if(b) b.click(); });
+})();
 </script>
 </body>
 </html>
